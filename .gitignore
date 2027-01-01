@@ -1,0 +1,15 @@
+__pycache__/
+*.pyc
+*.so
+*.egg-info/
+build/
+.venv/
+.pytest_cache/
+
+# outputs and model files
+results/
+edgellm/
+vla0-engine/
+*.log
+*.gguf
+*.safetensors

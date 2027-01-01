@@ -1,0 +1,27 @@
+diff --git a/simpler_env/evaluation/maniskill2_evaluator.py b/simpler_env/evaluation/maniskill2_evaluator.py
+index a824479..e895632 100644
+--- a/simpler_env/evaluation/maniskill2_evaluator.py
++++ b/simpler_env/evaluation/maniskill2_evaluator.py
+@@ -113,7 +113,7 @@ def run_maniskill2_eval_single_episode(
+     task_descriptions = []
+     while not (predicted_terminated or truncated):
+         # step the model; "raw_action" is raw model action output; "action" is the processed action to be sent into maniskill env
+-        raw_action, action = model.step(image, task_description, eef_pos=obs["agent"]["eef_pos"])
++        raw_action, action = model.step(image, task_description, eef_pos=obs["agent"].get("eef_pos"))
+         predicted_actions.append(raw_action)
+         predicted_terminated = bool(action["terminate_episode"][0] > 0)
+         if predicted_terminated:
+diff --git a/simpler_env/main_inference.py b/simpler_env/main_inference.py
+index 6033614..e16bcd5 100644
+--- a/simpler_env/main_inference.py
++++ b/simpler_env/main_inference.py
+@@ -60,6 +60,9 @@ if __name__ == "__main__":
+             policy_setup=args.policy_setup,
+             action_scale=args.action_scale,
+         )
++    elif args.policy_model in ("openvla-actionpipe", "minivla", "minivla-actionpipe"):
++        from simpler_env_policies import make_policy
++        model = make_policy(args.policy_model, args.ckpt_path, args.policy_setup, args.action_scale)
+     elif args.policy_model == "cogact":
+         from simpler_env.policies.sim_cogact import CogACTInference
+         assert args.ckpt_path is not None

@@ -1,0 +1,28 @@
+[build-system]
+requires = ["setuptools>=64", "torch"]
+build-backend = "setuptools.build_meta"
+
+[project]
+name = "actionpipe"
+version = "1.0.0"
+description = "Cross-request pipelining for autoregressive VLA inference on edge GPUs"
+requires-python = ">=3.10"
+dependencies = [
+    "transformers==4.49.0",
+    "tokenizers==0.21.4",
+    "timm==0.9.10",
+    "accelerate==0.34.2",
+    "triton",
+    "numpy<2",
+    "pillow",
+    "nvidia-ml-py",
+]
+
+[tool.setuptools]
+packages = ["actionpipe", "actionpipe.ops"]
+
+[tool.setuptools.package-data]
+actionpipe = ["pins/*.json"]
+
+[tool.black]
+line-length = 120

@@ -1,0 +1,29 @@
+--- a/experimental/pybind/edgellm_pybind.cpp
++++ b/experimental/pybind/edgellm_pybind.cpp
+@@ -245,6 +245,15 @@
+         mRuntime = std::make_unique<LLMInferenceRuntime>(engineDir, multimodalEngineDir, loraWeightsMap, mStream.get());
+     }
+ 
++    //! Vanilla constructor for engines that load their weights from a checkpoint directory.
++    PyLLMRuntime(std::string const& engineDir, std::string const& multimodalEngineDir,
++        std::unordered_map<std::string, std::string> const& loraWeightsMap, std::string const& checkpointDir)
++    {
++        mPluginHandle = loadEdgellmPluginLib();
++        mRuntime = std::make_unique<LLMInferenceRuntime>(
++            engineDir, multimodalEngineDir, loraWeightsMap, mStream.get(), ContextCacheConfig{}, checkpointDir);
++    }
++
+     //! Eagle speculative decoding constructor.
+     PyLLMRuntime(std::string const& engineDir, std::string const& multimodalEngineDir,
+         std::unordered_map<std::string, std::string> const& loraWeightsMap, int32_t draftTopK, int32_t draftStep,
+@@ -809,6 +818,10 @@
+             py::arg("lora_weights_map") = std::unordered_map<std::string, std::string>{},
+             "Construct for vanilla (non-speculative) decoding")
+         .def(py::init<std::string const&, std::string const&, std::unordered_map<std::string, std::string> const&,
++                 std::string const&>(),
++            py::arg("engine_dir"), py::arg("multimodal_engine_dir"), py::arg("lora_weights_map"),
++            py::arg("checkpoint_dir"), "Construct for vanilla decoding of a checkpoint-backed engine")
++        .def(py::init<std::string const&, std::string const&, std::unordered_map<std::string, std::string> const&,
+                  int32_t, int32_t, int32_t>(),
+             py::arg("engine_dir"), py::arg("multimodal_engine_dir"), py::arg("lora_weights_map"),
+             py::arg("draft_top_k"), py::arg("draft_step"), py::arg("verify_tree_size"),
